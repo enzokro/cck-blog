@@ -1,0 +1,4 @@
+title: "Fractal-U Course on LLMs"
+description: "A hands-on course covering Python environments, nbdev blogging, HuggingFace NLP models, quantized llama.cpp inference, and RAG pipelines."
+cover: "00-overview/fractal-llm-mascot.png"
+order: 1

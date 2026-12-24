@@ -1,20 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "cck-blog"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Chris Kroenke's personal site, technical blog, and lab notebook (enzokro.dev)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "execnb>=0.1.14",
     "fastcore>=1.8.1",
     "ipykernel>=6.29.5",
+    "lxml>=5.3.0",
     "mistletoe>=1.4.0",
-    "modal>=0.74.45",
     "monsterui>=1.0.19",
     "python-fasthtml>=0.12.15",
     "pyyaml>=6.0.2",
     "regex>=2024.11.6",
 ]
 
-[tool.uv.workspace]
-members = ["blog/008_long_late_chunking"]
+[project.scripts]
+blog = "enzokro.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["enzokro"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

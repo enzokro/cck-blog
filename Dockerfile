@@ -1,20 +1,22 @@
-# Use the official Python image from the Docker Hub
 FROM python:3.12-slim
 
-# Install Poetry
-RUN pip install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Set the working directory in the container
 WORKDIR /app
 
-# Copy only the pyproject.toml and poetry.lock files to the container
-COPY uv.lock uv.lock
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PYTHONUNBUFFERED=1 \
+    RELOAD=false
 
-# Copy the rest of the application code into the container
+# Install third-party dependencies first for optimal Docker layer caching
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# Copy application package, static chrome, and content bundles
 COPY . .
+RUN uv sync --frozen --no-dev
 
-# Install dependencies
-RUN uv sync
+EXPOSE 8080
 
-# Specify the command to run on container start
-CMD ["uv", "run", "python", "main.py"]
+CMD [".venv/bin/python", "main.py"]

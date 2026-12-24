@@ -5,11 +5,19 @@ build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
 
-# Virtual environments
-.venv
+# Virtual environments & secrets
+.venv/
 .env
-.DS_Store
 .sesskey
 
-.ipython-checkpoints
+# Editor, OS, and agent state
+.DS_Store
+.ropeproject/
+.helix/
+.claude/
+.ipynb_checkpoints/
+.ipython-checkpoints/
+*.BKP
+*.Draft

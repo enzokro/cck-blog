@@ -1,0 +1,4 @@
+title: "Dynamic Classifier-Free Guidance"
+description: "An experimental deep dive into normalizing and scheduling Classifier-Free Guidance across Stable Diffusion v1 and v2."
+cover: "01-guidance-expts-1/cat2.jpeg"
+order: 2

@@ -47,7 +47,13 @@ def test_homepage_shows_recent_posts_only(client: TestClient) -> None:
     assert "Series & Courses" not in resp.text
     assert "Verified Learning: A Continuous Eval Harness for Agent Self-Improvement" in resp.text
     assert "/static/img/avatar.png" in resp.text
+    assert "/static/img/logo.png" not in resp.text
+    assert 'rel="apple-touch-icon"' in resp.text
     assert "https://github.com/enzokro" in resp.text
+
+    fav = client.get("/favicon.ico", follow_redirects=False)
+    assert fav.status_code == 301
+    assert fav.headers["location"].startswith("/static/img/avatar.png")
 
 
 def test_rss_and_drafts_never_exposed_on_web(client: TestClient) -> None:

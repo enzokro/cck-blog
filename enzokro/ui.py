@@ -76,7 +76,7 @@ def site_header(
     return Header(
         Div(
             A(
-                Img(src="/static/img/logo.png", alt="Chris Kroenke logo", width="32", height="32"),
+                Img(src="/static/img/avatar.png", alt=config.site_name, width="32", height="32"),
                 Span(config.site_name),
                 href="/",
                 cls="site-brand",

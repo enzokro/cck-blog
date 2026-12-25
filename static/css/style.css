@@ -142,7 +142,8 @@ body {
 .site-brand img {
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--ek-border-strong);
   object-fit: cover;
   flex-shrink: 0;
 }

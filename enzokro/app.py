@@ -11,7 +11,6 @@ from fasthtml.common import (
     Article,
     Div,
     FastHTML,
-    Favicon,
     H1,
     H2,
     Img,
@@ -47,7 +46,16 @@ from enzokro.ui import (
 
 def create_app(config: SiteConfig = DEFAULT_CONFIG) -> FastHTML:
     theme_hdrs = getattr(Theme, config.theme_name, Theme.slate).headers(highlightjs=True, katex=True)
-    favicon = Favicon(light_icon="/static/img/logo.png", dark_icon="/static/img/logo.png")
+    def _static_versioned(rel: str) -> str:
+        p = config.static_dir / rel
+        if p.is_file():
+            digest = hashlib.sha1(p.read_bytes()).hexdigest()[:8]
+            return f"/static/{rel}?v={digest}"
+        return f"/static/{rel}"
+
+    avatar_url = _static_versioned("img/avatar.png")
+    favicon = Link(rel="icon", type="image/png", href=avatar_url)
+    apple_icon = Link(rel="apple-touch-icon", href=avatar_url)
 
     fonts_hdrs = [
         Link(rel="preconnect", href="https://fonts.googleapis.com"),
@@ -63,13 +71,6 @@ def create_app(config: SiteConfig = DEFAULT_CONFIG) -> FastHTML:
             ),
         ),
     ]
-
-    def _static_versioned(rel: str) -> str:
-        p = config.static_dir / rel
-        if p.is_file():
-            digest = hashlib.sha1(p.read_bytes()).hexdigest()[:8]
-            return f"/static/{rel}?v={digest}"
-        return f"/static/{rel}"
 
     style_hdr = Link(rel="stylesheet", href=_static_versioned("css/style.css"))
     script_hdr = Script(src=_static_versioned("js/site.js"), defer=True)
@@ -90,7 +91,7 @@ def create_app(config: SiteConfig = DEFAULT_CONFIG) -> FastHTML:
         return _not_found(req, "That page doesn't exist — it may have moved.")
 
     app = FastHTML(
-        hdrs=[*theme_hdrs, *fonts_hdrs, favicon, style_hdr, script_hdr],
+        hdrs=[*theme_hdrs, *fonts_hdrs, favicon, apple_icon, style_hdr, script_hdr],
         routes=static_mounts,
         body_wrap=_layout,
         exception_handlers={404: _handle_404},
@@ -116,7 +117,7 @@ def create_app(config: SiteConfig = DEFAULT_CONFIG) -> FastHTML:
 
     @rt("/favicon.ico")
     def favicon_redirect():
-        return RedirectResponse("/static/img/logo.png", status_code=301)
+        return RedirectResponse(avatar_url, status_code=301)
 
     @rt("/robots.txt")
     def robots_txt():
@@ -217,7 +218,7 @@ def create_app(config: SiteConfig = DEFAULT_CONFIG) -> FastHTML:
     @rt("/blog/static/imgs/{filename}")
     def legacy_static_image(filename: str):
         safe_name = Path(filename).name
-        if safe_name == "LandingPage.png" and (static_img_dir / "avatar.png").is_file():
+        if safe_name in ("LandingPage.png", "logo.png") and (static_img_dir / "avatar.png").is_file():
             return FileResponse(static_img_dir / "avatar.png", headers={"Cache-Control": "public, max-age=86400"})
         if (static_img_dir / safe_name).is_file():
             return FileResponse(static_img_dir / safe_name, headers={"Cache-Control": "public, max-age=86400"})
